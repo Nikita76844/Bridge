@@ -1,0 +1,66 @@
+#include <iostream>
+#include <string>
+#include <vector>
+
+using namespace std;
+
+class IRenderer {
+public:
+    virtual ~IRenderer() {}
+    virtual void renderShape(const string& shapeName) = 0;
+};
+
+class SVGRenderer : public IRenderer {
+public:
+    void renderShape(const string& shapeName) override {
+        cout << "[SVG] Отрисовка " << shapeName << " через XML-теги." << endl;
+    }
+};
+
+class ConsoleRenderer : public IRenderer {
+public:
+    void renderShape(const string& shapeName) override {
+        cout << "[Console] Отрисовка " << shapeName << " символами ASCII." << endl;
+    }
+};
+
+class Shape {
+protected:
+    IRenderer* renderer; 
+public:
+    Shape(IRenderer* r) : renderer(r) {}
+    virtual ~Shape() {}
+    virtual void draw() = 0;
+};
+
+
+class Circle : public Shape {
+public:
+    Circle(IRenderer* r) : Shape(r) {}
+    void draw() override {
+        renderer->renderShape("Круг");
+    }
+};
+
+class Square : public Shape {
+public:
+    Square(IRenderer* r) : Shape(r) {}
+    void draw() override {
+        renderer->renderShape("Квадрат");
+    }
+};
+
+int main() {
+    SVGRenderer svg;
+    ConsoleRenderer console;
+
+    Circle c1(&svg);       
+    Square s1(&console);   
+    Circle c2(&console);   
+
+    c1.draw();
+    s1.draw();
+    c2.draw();
+
+    return 0;
+}
